@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#15181c"><title>Channel Control Room</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f3f4f5;--card:#fff;--ink:#15181c;--mute:#5f6772;--line:#dde0e4;--soft:#eceef0;--plum:#3d4f66;--good:#3d4f66;--bad:#8c3b36;--warn:#6b7787;--blue:#8b95a3}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 14px 70px}
+h1{font-size:34px;margin:0;font-weight:700;line-height:1.1}h2{font-size:17px;margin:0;font-weight:800}h3{font-size:15px;margin:0 0 6px}
+a{color:var(--plum)}.mute{color:var(--mute);font-size:12px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.pill{background:var(--soft);border-radius:20px;padding:7px 14px;font-weight:800;font-size:12px}
+.dark{background:var(--ink);color:#fff;border-radius:20px;padding:8px 16px;font-weight:800;font-size:12px}
+.icon{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 4px 14px #3a2a6014;display:inline-grid;place-items:center;flex:none}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+nav{display:flex;gap:4px;overflow-x:auto;background:#fff;border-radius:30px;padding:5px;margin:16px 0}
+nav button{padding:8px 15px;border-radius:20px;font-weight:700;color:var(--mute);white-space:nowrap}nav button.on{background:var(--ink);color:#fff}
+.banner{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:12px 16px;margin-bottom:12px;flex-wrap:wrap}
+#status:empty{display:none}
+.period{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:30px;padding:6px;text-align:center;margin-bottom:14px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 6px 22px #3a2a600d;min-width:0}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-bottom:14px}
+.cols.hero{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:14px}
+.stat{display:flex;gap:12px;align-items:center;padding:14px}.stat b{font-size:19px;display:block}.stat small{font-weight:800;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.tile{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.big{background:radial-gradient(circle at 12% 0,#e7b6da,transparent 45%),linear-gradient(135deg,#d9d0f3,#f1eefb 60%,#d6cdef)}
+.big .n{font-size:clamp(38px,8vw,58px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.minis{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));margin:14px 0}.minis div{background:#ffffff80;border-radius:12px;padding:9px 11px;font-weight:800}.minis small{display:block;font-size:10px;color:var(--mute);text-transform:uppercase}
+.track{height:7px;border-radius:9px;background:#0000000f;overflow:hidden;margin:5px 0 12px}.track i{display:block;height:100%;border-radius:9px;background:var(--ink)}
+.line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.line:last-of-type{border:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.shorts{display:flex;gap:10px;flex-wrap:wrap}.shorts button{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:9px 16px 9px 10px;text-align:left;font-weight:800}
+.chart{display:flex;align-items:flex-end;gap:4px;height:170px;margin-top:26px}
+.chart>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0;font-size:10px;color:var(--mute);gap:4px}
+.chart i{display:block;width:100%;max-width:34px;border-radius:20px;min-height:5px;border:1px solid var(--c);background:repeating-linear-gradient(45deg,var(--c) 0 2px,#fff 2px 5px)}
+.chart em{font-style:normal;font-weight:800;color:var(--plum);white-space:nowrap}
+.donut{width:160px;height:160px;border-radius:50%;display:grid;place-items:center;flex:none}.donut div{width:118px;height:118px;border-radius:50%;background:#fff;display:grid;place-items:center;align-content:center;font-weight:800;font-size:18px}
+.flex{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.row{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row>.g{flex:1;min-width:0;overflow-wrap:anywhere}.row b.a{white-space:nowrap}
+.tag{background:var(--soft);border-radius:20px;padding:2px 8px;font-size:10px;font-weight:800;margin-left:5px}
+.board{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px}.board>section{flex:0 0 220px;background:#ffffff99;border-radius:16px;padding:10px}
+.vid{background:#fff;border-radius:12px;padding:10px;margin-top:8px}.vid button.t{font-weight:800;text-align:left;padding:0}.vid select{width:100%;margin-top:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cal>div{min-height:72px;border:1px solid var(--line);border-radius:10px;padding:4px;font-size:11px;overflow:hidden}.cal>div.today{border-color:var(--plum);border-width:2px}.cal button{display:block;width:100%;background:var(--soft);border-radius:6px;font-size:10px;text-align:left;padding:2px 4px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input,select,textarea{border:1px solid #ddd8ea;border-radius:10px;padding:9px 11px;background:#fff;max-width:100%}textarea{min-height:90px;resize:vertical}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--plum);flex:none}
+.fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.fields label{display:grid;gap:4px;font-weight:700;font-size:12px;min-width:0}.fields label.wide{grid-column:1/-1}.fields input,.fields select,.fields textarea{width:100%}
+dialog{border:0;border-radius:20px;padding:20px;width:min(640px,94vw);max-height:90vh;color:var(--ink)}dialog::backdrop{background:#251c3d80}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;color:var(--mute)}
+#playbook h2{margin:20px 0 8px}#playbook ul,#playbook ol{padding-left:20px;margin:6px 0}#playbook .big{background:none}#playbook form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#playbook label{display:grid;gap:4px;min-width:0}#playbook input{width:100%}#playbook ul,#playbook ol,#playbook p{overflow-wrap:anywhere}#cOut{font-size:24px;font-weight:800}
+
+/* technical theme */
+h1{font-size:26px;font-weight:600;letter-spacing:-.01em}h2{font-size:14px;font-weight:600}
+.card,.banner,.period,nav,.board>section,.vid,.shorts button,.minis div,.cal>div,.cal button,input,select,textarea,dialog,.pill,.dark,.tag,.icon,.tile,.donut+div{border-radius:6px}
+.card,.period,nav,.icon{box-shadow:none;border:1px solid var(--line)}
+.big{background:var(--card);border-top:3px solid var(--ink)}
+.big .n,.stat b,.line b,.row b.a,td,.donut div,.minis div,.stats h2,.head>b,#cOut{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:500}
+.stat small,.big small b,th,.minis small{text-transform:uppercase;letter-spacing:.08em;font-weight:600;font-size:10px}
+nav button{border-radius:4px;font-weight:500}.dark,.pill{font-weight:500}
+.tile{background:var(--soft)!important;color:var(--ink)!important;border:1px solid var(--line)}
+.chart i{background:var(--c);border:0;border-radius:2px;max-width:26px}.chart em{color:var(--ink);font-family:"IBM Plex Mono",monospace}
+.track,.track i{border-radius:0;height:5px}.board>section{background:#e9ebed}.vid{border:1px solid var(--line)}
+input[type=checkbox]{accent-color:var(--accent)}
+:root{--accent:#15181c;--on:#fff;--r:6px}
+.card,.banner,.period,nav,.board>section,.vid,.shorts button,.minis div,.cal>div,.cal button,input,select,textarea,dialog,.pill,.dark,.tag,.icon,.tile{border-radius:var(--r)}
+.dark,nav button.on{background:var(--accent);color:var(--on)}.big{border-top-color:var(--accent)}.track i{background:var(--accent)}a{color:var(--accent)}
+.pill,.tag{background:var(--soft)}.board>section{background:var(--soft)}.vid,.donut div,input,select,textarea,dialog{background:var(--card);color:var(--ink)}
+input[type=color]{height:40px;padding:3px}
+nav,.period,.icon,.card{background:var(--card)}.minis div{background:var(--soft)}.cal button{background:var(--soft);color:var(--ink)}
+.gatebox{max-width:560px;margin:8vh auto;width:92%}.gatebox .vid{margin:10px 0}#gate .say{display:flex;gap:6px;margin:8px 0}#gate .say input{flex:1}
+@media print{nav,header,.noprint,#status,#sample{display:none!important}body{zoom:1!important}}
+body{padding-bottom:env(safe-area-inset-bottom)}
+
+/* phone layout */
+.phone{display:none}
+@media (max-width:640px){
+body{font-size:15px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+main{padding:16px 16px 24px}
+header{margin-bottom:16px}h1{font-size:22px}h2{font-size:16px}.mute{font-size:13px}
+input,select,textarea{font-size:16px!important;min-height:44px}
+.pill,.dark{font-size:13px;padding:10px 16px;min-height:40px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-width:1px 0 0;border-radius:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));overflow:visible;box-shadow:0 -4px 16px #0000000f}
+nav button{padding:12px 2px;font-size:12px}
+nav button.extra{display:none}nav.open button.extra{display:block}
+nav button.phone{display:block}
+nav.open{grid-template-columns:repeat(3,1fr);max-height:70vh;overflow:auto}
+.cols,.cols.hero{grid-template-columns:1fr;gap:16px;margin-bottom:16px}
+.card{padding:20px}
+.stats{grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat{padding:14px}.stat .tile{display:none}
+.minis{grid-template-columns:1fr;gap:0}.minis div{display:flex;justify-content:space-between;align-items:center;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0}.minis small{font-size:11px}
+.line{padding:12px 0}.row{padding:14px 0;flex-wrap:wrap}.row>.g{flex:1 1 50%;min-width:50%}.line>*{min-width:0;overflow-wrap:anywhere}
+.shorts{display:grid;grid-template-columns:1fr 1fr}.shorts button{padding:12px;min-width:0;overflow-wrap:anywhere}.shorts .tile{display:none}
+.board{display:block;overflow:visible}.board>section{margin-bottom:10px;padding:12px}
+.cal{gap:2px}.cal>div{min-height:48px;padding:2px}.cal button{height:6px;font-size:0;padding:0;background:var(--ink)}
+.period{margin-bottom:16px}
+#view.short>.hero>:nth-child(n+2),#view.short>:nth-child(n+4):not(.more){display:none}
+.more.phone{display:block;width:100%;margin-top:4px}
+}
+</style></head><body><div id="boot" style="padding:24px;font:15px system-ui">Loading… If this stays here for more than a few seconds, take a screenshot and send it.</div>
+<script>addEventListener('error',e=>{const b=document.getElementById('boot');if(b){b.hidden=false;b.textContent='Something failed: '+(e.message||'a file did not load')}});</script><div id="gate" hidden></div><main id="app" hidden>
+<header><div><h1 id="hello">Hello, CEO</h1><div class="mute" id="date"></div></div>
+<div style="display:flex;gap:8px"><button class="icon" data-act="search" aria-label="Search"></button><button class="icon" data-act="undo" aria-label="Undo"></button><button class="icon" data-act="backup" aria-label="Download backup"></button></div></header>
+<nav id="nav"></nav>
+<div class="banner" id="status">Connecting to your saved data…</div>
+<div class="banner" id="sample" hidden><span><b>Sample data is showing.</b> Look around, then clear it when you are ready.</span><button class="dark" data-act="fresh">Start fresh</button></div>
+<div class="period" id="period"><button class="icon" data-act="prev" aria-label="Previous month">‹</button><div><b id="pName"></b><div class="mute" id="pRange"></div></div><button class="icon" data-act="next" aria-label="Next month">›</button></div>
+<div id="view"></div>
+<div id="playbook" hidden>
+ <h2>What it is</h2><p>A channel where you direct and others, or AI tools, help produce. It is not passive income at the start. You supply the angle, the research and the final edit.</p>
+ <h2>Rules that protect your income</h2>
+ <div class="card"><ul>
+  <li>Original scripts with your own insight. Templated or mass-produced videos and image slideshows can't monetize. One bad pattern can cost the whole channel.</li>
+  <li>No reading other people's text aloud, no clip compilations without real commentary. Permission alone doesn't make reused content eligible.</li>
+  <li>No AI "expert" giving health, legal, money or political advice.</li>
+  <li>Label realistic AI footage or voices in the upload screen. The label does not reduce earnings.</li>
+  <li>True crime: verify with court records or reputable news, no graphic detail, say "alleged" until convicted, respect victims.</li>
+  <li>Licensed footage, music and images only. Keep proof of each licence.</li></ul></div>
+ <h2>Monetization requirements</h2>
+ <div class="card scroll"><table><tr><th>Level</th><th>Needs</th></tr>
+  <tr><td>Fan funding</td><td>500 subscribers, 3 uploads in 90 days, and 3,000 watch hours (12 months) or 3M Shorts views (90 days)</td></tr>
+  <tr><td>Ad revenue, new applicants from 1 Feb 2027</td><td>1,000 subscribers and 8,000 watch hours (365 days) or 20M Shorts views (90 days)</td></tr></table>
+  <div class="mute">Shorts feed watch time doesn't count toward watch hours. Meeting the numbers does not guarantee approval.</div></div>
+ <h2>Niches</h2>
+ <div class="card scroll"><table><tr><th>Niche</th><th>Median earnings per 1,000 views (RPM)</th><th>Verdict</th></tr>
+  <tr><td>Education (closest to explainer documentaries)</td><td>$10.22 (middle half $2.31–19.50)</td><td>Start here: business, money history, African and world stories</td></tr>
+  <tr><td>Lifestyle</td><td>$2.98</td><td>Good second channel; brand deals</td></tr>
+  <tr><td>Entertainment (closest to true crime; my estimate)</td><td>$2.43</td><td>Strong audience, higher legal and ad risk</td></tr></table>
+  <div class="mute">AIR Media-Tech sample of 300 channels. Your RPM depends mostly on where viewers live, season and video. Run one channel first.</div></div>
+ <h2>Earnings calculator</h2>
+ <div class="card"><form onsubmit="return false">
+  <label>Views a month<input id="cViews" type="number" value="50000" min="0"></label>
+  <label>RPM (USD)<input id="cRpm" type="number" value="2.5" min="0" step="0.1"></label>
+  <label>Monthly cost (USD)<input id="cCost" type="number" value="42" min="0"></label></form>
+  <p class="big" id="cOut"></p>
+  <div class="mute">Before tax. Reaching 8,000 hours takes about 120,000 views a year if viewers average 4 minutes. Expect 6–12 months or more before ad money, and possibly none.</div></div>
+ <h2>Starting budget (monthly)</h2>
+ <div class="card scroll"><table><tr><th>Tool</th><th>Job</th><th>Lean</th><th>Standard</th></tr>
+  <tr><td>Claude / YouTube Studio</td><td>Ideas, research, outline</td><td>Free</td><td>Free to start</td></tr>
+  <tr><td>ElevenLabs</td><td>Voiceover (free plan has no commercial use)</td><td>$6 (~30 min)</td><td>$22 (~121 min)</td></tr>
+  <tr><td>CapCut</td><td>Editing</td><td>Free</td><td>$19.99</td></tr>
+  <tr><td>Canva</td><td>Thumbnails</td><td>Free</td><td>Free to start</td></tr>
+  <tr><td>Pexels, Pixabay, Wikimedia</td><td>Footage and images (check each licence)</td><td>Free</td><td>Free</td></tr>
+  <tr><th>Total</th><th></th><th>About $6</th><th>About $42</th></tr></table>
+  <div class="mute">Optional: vidIQ Boost, $199 a year. Prices can differ in Nigeria and exclude tax. Don't buy equipment or courses yet.</div></div>
+ <h2>Weekly workflow (one video a week)</h2>
+ <div class="card"><ol>
+  <li><b>Tuesday:</b> pick a topic with proven demand, research, save sources.</li>
+  <li><b>Wednesday:</b> write an 8–12 minute script: hook in the first 15 seconds, your angle, payoff.</li>
+  <li><b>Thursday:</b> voiceover and visuals.</li>
+  <li><b>Friday:</b> edit, captions, 2–3 thumbnail options.</li>
+  <li><b>Saturday:</b> fact-check, publish, cut 2 Shorts.</li>
+  <li><b>Sunday:</b> review click-through rate and retention; change one thing.</li></ol>
+  <div class="mute">Monday stays free for the office.</div></div>
+ <h2>Getting paid in Nigeria</h2>
+ <div class="card"><ul><li>Set up AdSense for YouTube inside YouTube Studio (18+), with 2-Step Verification on.</li>
+  <li>Submit the US tax form. With no US treaty, expect 30% withheld on earnings from US viewers. Without the form, 24% of worldwide earnings can be withheld.</li>
+  <li>Payment starts once the balance passes $100, by wire to your bank.</li></ul></div>
+ <h2>Sources</h2>
+ <div class="card"><ul>
+  <li><a href="https://support.google.com/youtube/answer/1311392?hl=en">YouTube monetization policies</a></li>
+  <li><a href="https://blog.youtube/news-and-events/new-opportunities-to-earn-and-changes-to-the-youtube-partner-program/">YouTube Blog: Partner Program changes</a></li>
+  <li><a href="https://support.google.com/youtube/answer/72851?hl=en-gb">Partner Program eligibility</a></li>
+  <li><a href="https://support.google.com/youtube/answer/14328491">AI content disclosure</a></li>
+  <li><a href="https://support.google.com/youtube/answer/10391362?hl=en">US tax on YouTube earnings</a></li>
+  <li><a href="https://air.io/en/monetization/youtube-tax-info-w-8ben">Tax treaty rates and payment timing</a></li>
+  <li><a href="https://air.io/en/air-data-findings/youtube-monetization-statistics-2026">RPM data by niche</a></li>
+  <li><a href="https://aigencalc.com/elevenlabs-pricing/">ElevenLabs pricing</a></li>
+  <li><a href="https://www.agencyhandy.com/informative/capcut-pricing/">CapCut pricing</a></li>
+  <li><a href="https://storyflow.so/blog/ai-tools-for-content-creators-pricing-and-features-2026">vidIQ pricing</a></li></ul>
+  <div class="mute">Checked 30 December 2026.</div></div>
+</div>
+</main>
+<dialog id="dlg"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+// Paste your two values from Supabase > Project Settings > API keys. The publishable (anon) key is safe to be public.
+// Never put the secret or service_role key here.
+window.CONFIG={url:'https://gnncqemzpuefhiacklhz.supabase.co',key:'sb_publishable_oRnkBEy3X6ypVLhrSf11UA_cIQ_H9Id'};
+
+</script><script>
+/* Shared by the app and the email secretary */
+(function(){
+const n=x=>+x||0,iso=d=>d.toISOString().slice(0,10),money=x=>(x<0?'-$':'$')+Math.abs(Math.round(x*100)/100).toLocaleString('en-US');
+const add=(s,days)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return iso(d)};
+function range(type,date){
+ if(type==='day')return[date,date,add(date,-1),add(date,-1)];
+ if(type==='week'){const s=add(date,-((new Date(date+'T12:00:00Z').getUTCDay()+6)%7));return[s,add(s,6),add(s,-7),add(s,-1)]}
+ const s=date.slice(0,7)+'-01',d=new Date(s+'T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+1);const e=add(iso(d),-1),pe=add(s,-1);return[s,e,pe.slice(0,7)+'-01',pe]}
+function build(D,type,date){
+ const p={budget:60,goal:100,videos:4,...((D.meta||[]).find(x=>x.id==='prefs')||{})},[from,to,pf,pt]=range(type,date);
+ const inR=(a,f,t)=>(a||[]).filter(x=>x.date>=f&&x.date<=t),sum=(a,t)=>a.filter(x=>x.type===t).reduce((s,x)=>s+n(x.amount),0);
+ const m=inR(D.money,from,to),pm=inR(D.money,pf,pt),v=inR(D.videos,from,to),pub=v.filter(x=>x.stage==='Published'),ppub=inR(D.videos,pf,pt).filter(x=>x.stage==='Published');
+ const income=sum(m,'income'),spent=sum(m,'expense'),prevIncome=sum(pm,'income'),views=pub.reduce((s,x)=>s+n(x.views),0),prevViews=ppub.reduce((s,x)=>s+n(x.views),0);
+ const share={day:1/30,week:7/30,month:1}[type],target=p.videos*share,budget=p.budget*share,goal=p.goal*share;
+ const good=[],improve=[];
+ if(type!=='day'){pub.length>=Math.floor(target)&&pub.length>0?good.push(`Publishing is on target: ${pub.length} video(s).`):improve.push(`Publish more: ${pub.length} of about ${Math.max(1,Math.round(target))} planned. Block time for the script and edit.`)}
+ else if(pub.length)good.push(`You published ${pub.length} video(s).`);
+ if(spent>budget&&type!=='day')improve.push(`Spending ${money(spent)} is above the ${money(budget)} budget. Review paid apps.`);else if(spent)good.push(`Spending is controlled at ${money(spent)}.`);
+ if(income>0&&income>=prevIncome)good.push(`Income ${money(income)} held or grew against the previous ${type}.`);else if(prevIncome>income)improve.push(`Income fell from ${money(prevIncome)} to ${money(income)}. Look at your weakest video and title.`);else if(type==='month'&&income<goal)improve.push(`Income ${money(income)} is below the ${money(goal)} goal.`);
+ if(prevViews&&views<prevViews)improve.push('Views on new videos are lower. Test new thumbnails and a stronger first 15 seconds.');else if(views>prevViews)good.push(`Views on new videos rose to ${views.toLocaleString('en-US')}.`);
+ const waiting=(D.videos||[]).filter(x=>!['Idea','Published'].includes(x.stage)).length;
+ if(type==='day'&&!pub.length&&!waiting)improve.push('Nothing is in production. Move one idea into research.');
+ const verdict=!m.length&&!v.length?'Nothing logged':improve.length>good.length?'Needs work':improve.length?'Fair':'Doing well';
+ return{type,from,to,verdict,income,spent,profit:income-spent,views,published:pub.length,waiting,good,improve,money:m,videos:v,
+  rows:[['Channel report',from+' to '+to],['Verdict',verdict],['Income (USD)',income],['Spending (USD)',spent],['Profit (USD)',income-spent],['Videos published',pub.length],['Views on those videos',views],[],['Date','Type','Category','Amount','Note'],...m.map(x=>[x.date,x.type,x.cat,x.amount,x.note]),[],['Publish date','Title','Niche','Stage','Views','Revenue'],...v.map(x=>[x.date,x.title,x.niche,x.stage,x.views,x.rev])]};
+}
+globalThis.Report={build,range,money};
+})();
+
+</script><script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>+n||0;
+const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>key(new Date());
+const day=s=>{const d=new Date(s+'T12:00');return isNaN(d)?'—':d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const sum=(a,f)=>a.reduce((t,x)=>t+num(f(x)),0),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const P={search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',undo:'M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10',down:'M12 4v11m-5-4l5 5 5-5M5 20h14',bill:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',play:'M4 5h16v14H4zM10 9l5 3-5 3z',wallet:'M4 7h16v12H4zM4 7l12-3v3M15 13h2'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+[['search','search'],['undo','undo'],['backup','down']].forEach(([a,i])=>$(`[data-act=${a}]`).innerHTML=ic(i));
+const NICHES=['Documentary','True crime','Lifestyle'],STAGES=['Idea','Research','Script','Voice','Edit','Thumbnail','Scheduled','Published'];
+const INCOME=['AdSense','Affiliate','Sponsor','Freelance','Other income'],COSTS=['Voiceover','Software','Freelancer','Footage and music','Internet and power','Equipment','Ads','Other'];
+const COLORS=['var(--ink)','var(--accent)','#5f6772','#7d8794','#9ca4ae','#bcc2c9','#d8dbdf'];
+const STEPS=['Pick one niche and a clear viewer','Create a new Google account and channel; turn on 2-Step Verification','Choose name, logo and banner','List 30 video ideas','Set up ElevenLabs and CapCut','Write your script style guide','Produce 3 videos before launching','Publish the first video','Publish 12 videos, then review what worked','Apply when eligible and submit the US tax form'];
+const WEEK=['Tuesday: pick a topic and research it','Wednesday: write the script','Thursday: voiceover and visuals','Friday: edit, captions, thumbnails','Saturday: fact-check, publish, cut 2 Shorts','Sunday: review the numbers, change one thing'];
+const DEF={name:'CEO',greet:'Hello',site:'Channel Control Room',bg:'#f3f4f5',card:'#ffffff',accent:'#15181c',corners:'Slight',size:'Normal',hide:[],budget:60,goal:100,videos:4,subsGoal:1000,hoursGoal:8000,shortsGoal:2e7,niches:NICHES,income:INCOME,costs:COSTS,week:WEEK,steps:STEPS,shortcuts:[{n:'ElevenLabs',c:'Voiceover',a:6},{n:'CapCut Pro',c:'Software',a:19.99},{n:'Freelancer',c:'Freelancer',a:15},{n:'Internet data',c:'Internet and power',a:10}]};
+const TABS=[['home','Home'],['videos','Videos'],['calendar','Calendar'],['money','Money'],['apps','Apps & bills'],['growth','Growth'],['routine','Routine'],['reports','Reports'],['sharing','Sharing'],['playbook','Playbook'],['settings','Settings']];
+let rType='month',rDate=key(new Date()),db=null,D={videos:[],money:[],apps:[],meta:[]},got={},month=today().slice(0,7),page='home',undo=[],filter='All';
+const ready=()=>Object.keys(got).length===4;
+const meta=id=>D.meta.find(x=>x.id===id)||{},prefs=()=>({...DEF,...meta('prefs')});
+const isSample=()=>ready()&&!meta('prefs').fresh&&!D.videos.length&&!D.money.length&&!D.apps.length;
+function sample(){const m=today().slice(0,7),n=+today().slice(8),d=i=>m+'-'+pad(Math.max(1,n-i));return{
+videos:[['The rise of the Trans-Sahara trade','Documentary','Published',9,4200,11],['How a tiny brand beat a giant','Documentary','Published',3,1800,4],['A calm Abuja morning routine','Lifestyle','Edit',0],['The money trail: a famous fraud','True crime','Script',0],['Why cities sink','Documentary','Idea',0]].map((v,i)=>({id:'s'+i,title:v[0],niche:v[1],stage:v[2],date:d(v[3]),views:v[4]||0,rev:v[5]||0,created:i})),
+money:[['income','AdSense',48,1],['income','Affiliate',22,4],['income','Sponsor',60,8],['expense','Voiceover',22,9],['expense','Software',19.99,6],['expense','Freelancer',15,3],['expense','Internet and power',12,2],['expense','Footage and music',8,0]].map((x,i)=>({id:'s'+i,type:x[0],cat:x[1],amount:x[2],date:d(x[3]),note:'',created:i})),
+apps:[{id:'s0',name:'ElevenLabs',price:22,cycle:'Monthly',renew:key(new Date(Date.now()+2*864e5))},{id:'s1',name:'CapCut Pro',price:19.99,cycle:'Monthly',renew:key(new Date(Date.now()+5*864e5))}],
+channel:{subs:240,hours:610,shorts:42000}}}
+const data=()=>isSample()?sample():{videos:D.videos,money:D.money,apps:D.apps,channel:meta('channel')};
+function cash(n){const p=prefs(),a=Math.abs(num(n)),s=num(n)<0?'-':'';return s+'$'+a.toLocaleString('en-US',{minimumFractionDigits:a%1?2:0,maximumFractionDigits:2})}
+const say=t=>{$('#status').textContent=t};
+/* saving, with undo */
+const current=p=>{const[c,id]=p.split('/'),x=D[c].find(y=>y.id===id);if(!x)return null;const o={...x};delete o.id;return o};
+async function write(ops,log=true){
+ if(!db||!ready()){say('Your data has not loaded yet, so nothing was saved.');return false}
+ const before=ops.map(([p])=>[p,current(p)]);
+ try{if(isSample()&&!ops.some(o=>o[0]==='meta/prefs'))await db.doc('meta/prefs').set({...current('meta/prefs'),fresh:true});
+  for(const[p,v]of ops)v?await db.doc(p).set(v):await db.doc(p).delete();
+  if(log){undo.push(before);if(undo.length>20)undo.shift()}say('');return true}
+ catch(e){say('That change did not save. Please try again.');return false}}
+const patch=(p,v)=>[p,{...current(p),...v}];
+/* views */
+const card=(title,body,extra='')=>`<div class="card"><div class="head"><h2>${title}</h2>${extra}</div>${body}</div>`;
+const btn=(act,label,cls='pill',arg='')=>`<button class="${cls}" data-act="${act}" data-arg="${esc(arg)}">${label}</button>`;
+const bar=(label,v,max,color,text)=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${label}</span><b>${text}</b></div><div class="track"><i style="width:${Math.min(100,max?num(v)/max*100:0)}%;background:${color}"></i></div>`;
+const tile=(n,bg,col)=>`<span class="tile" style="background:${bg};color:${col}">${ic(n)}</span>`;
+const moneyRow=(m,del)=>`<div class="row">${tile('wallet',m.type==='income'?'#e8f8e6':'#fdefe2',m.type==='income'?'#3d9140':'#c9741f')}<div class="g"><b>${esc(m.note||m.cat)}</b><div class="mute">${esc(m.cat)} · ${day(m.date)}</div></div><b class="a">${m.type==='income'?'+':'-'}${cash(m.amount)}</b>${del?btn('editMoney','Edit','pill',m.id)+btn('shareOne','Share','pill','money/'+m.id):''}</div>`;
+const appRow=a=>{const left=Math.round((new Date(a.renew+'T12:00')-new Date(today()+'T12:00'))/864e5);return`<div class="row">${tile('bill','#fdefe2','#c9741f')}<div class="g"><b>${esc(a.name)}</b><span class="tag">${esc(a.cycle)}</span><div class="mute">${day(a.renew)} · ${left<0?'overdue':left===0?'today':'in '+left+' days'}</div></div><b class="a">${cash(a.price)}</b>${btn('paid','Mark paid','dark',a.id)}${btn('editApp','Edit','pill',a.id)}${btn('shareOne','Share','pill','apps/'+a.id)}</div>`};
+const none=t=>`<p class="mute">${t}</p>`;
+function figures(d){const inM=d.money.filter(m=>String(m.date).startsWith(month)),inc=sum(inM.filter(m=>m.type==='income'),m=>m.amount),exp=sum(inM.filter(m=>m.type==='expense'),m=>m.amount);
+ const before=d.money.filter(m=>String(m.date).slice(0,7)<month),carry=sum(before,m=>m.type==='income'?m.amount:-m.amount);
+ const due=d.apps.filter(a=>String(a.renew).slice(0,7)===month),bills=sum(due,a=>a.price);
+ return{inM,inc,exp,carry,bills,due,left:carry+inc-exp-bills,pub:d.videos.filter(v=>v.stage==='Published'&&String(v.date).startsWith(month))}}
+function chart(items){const max=Math.max(1,...items.map(x=>x[1]));return`<div class="chart">${items.map(([l,v,c,t])=>`<div>${t?`<em>${t}</em>`:''}<i style="--c:${c};height:${Math.max(0,v)/max*78}%"></i>${l}</div>`).join('')}</div>`}
+const VIEWS={
+home(d){const f=figures(d),p=prefs(),now=today(),cur=month===now.slice(0,7),[y,m]=month.split('-').map(Number),days=new Date(y,m,0).getDate(),dn=cur?+now.slice(8):month<now.slice(0,7)?days:0;
+ const next=[...d.apps].sort((a,b)=>String(a.renew).localeCompare(b.renew))[0],c=d.channel||{};
+ const spend=Array.from({length:days},(_,i)=>sum(f.inM.filter(x=>x.type==='expense'&&+x.date.slice(8)===i+1),x=>x.amount));
+ const cats={};f.inM.filter(x=>x.type==='expense').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.amount);
+ const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]);let at=0;const stops=cl.map(([,v],i)=>{const s=at;at+=v/f.exp*100;return`${COLORS[i%7]} ${s}% ${at-.6}%,var(--card) ${at-.6}% ${at}%`}).join(',');
+ const last=[...f.inM].sort((a,b)=>b.date.localeCompare(a.date)||num(b.created)-num(a.created)).slice(0,3);
+ return`<div class="cols hero"><div class="card big"><small><b>AVAILABLE CHANNEL MONEY</b></small><div class="n">${cash(f.left)}</div><div class="mute">after spending and bills due this month</div><p><span class="dark">${f.left<0?'Over budget':f.exp>p.budget?'Watch spending':'On track'}</span></p>
+ <div class="minis"><div><small>Next bill</small>${next?esc(next.name)+' · '+day(next.renew):'None'}</div><div><small>Subscribers</small>${num(c.subs).toLocaleString()}</div><div><small>In production</small>${d.videos.filter(v=>!['Idea','Published'].includes(v.stage)).length} videos</div></div>
+ <div style="display:flex;justify-content:space-between" class="mute"><span>Day ${dn} of ${days}</span><span>${cash(dn?Math.round(f.exp/dn*100)/100:0)} a day spent so far</span></div><div class="track"><i style="width:${dn/days*100}%"></i></div></div>
+ ${card('How this number is made',[['+ Income this month',f.inc],['+ Left over from before',f.carry],['− Bills still due',f.bills],['− Already spent',f.exp],['= Available',f.left]].map(([l,v])=>`<div class="line"><span>${l}</span><b>${cash(v)}</b></div>`).join(''),btn('go','Detail','pill','money'))}</div>
+ <div class="stats">${[['down','#e8f8e6','#3d9140','Came in',cash(f.inc),'this month'],['bill','#fde5e2','#c94a3c','Bills & apps',cash(f.bills),f.due.length+' still to pay'],['play','#e6e9fd','#4757d6','Published',f.pub.length,'of '+num(p.videos)+' planned'],['wallet','#fdefe2','#c9741f','Spent',cash(f.exp),'budget '+cash(p.budget)]].map(s=>`<div class="card stat">${tile(s[0],s[1],s[2])}<div><small>${s[3]}</small><b>${s[4]}</b><span class="mute">${s[5]}</span></div></div>`).join('')}</div>
+ <div class="card" style="margin-bottom:14px"><div class="head"><h2>One tap <span class="mute">log what you pay for often</span></h2>${'<span>'+btn('prefs','Edit shortcuts')+' '+btn('addMoney','+ Other entry')+'</span>'}</div><div class="shorts">${p.shortcuts.map((s,i)=>`<button data-act="tap" data-arg="${i}">${tile('wallet','#efeafc','#6a4bc4')}<span>${esc(s.n)}<br><span class="mute">${cash(s.a)}</span></span></button>`).join('')}</div></div>
+ <div class="cols">${card('Spending, day by day',chart(spend.map((v,i)=>[(i%5===0||i+1===dn)?i+1:'&nbsp;',v,cur&&i+1===dn?'var(--accent)':'var(--mute)'])))}
+ ${card('Where it went',f.exp?`<div class="flex"><div class="donut" style="background:conic-gradient(${stops})"><div>${cash(f.exp)}<span class="mute">spent</span></div></div><div style="flex:1;min-width:170px">${cl.map(([n,v],i)=>`<div class="line"><span><span style="color:${COLORS[i%7]}">●</span> ${esc(n)}</span><b>${Math.round(v/f.exp*100)}%</b></div>`).join('')}</div></div>`:none('No spending this month.'))}</div>
+ <div class="cols">${card('Where the money goes',chart([['Income',f.inc,'var(--ink)'],['Carried',f.carry,'#8b95a3'],['Bills',f.bills,'#6b7787'],['Spent',f.exp,'#9ca4ae'],['Left',f.left,'var(--accent)',cash(f.left)]]),`<b>${cash(f.left)}</b>`)}
+ ${card('The plan, holding or not',bar('Videos published',f.pub.length,p.videos,'var(--bad)',f.pub.length+' of '+num(p.videos))+bar('Income goal',f.inc,p.goal,'var(--good)',cash(f.inc)+' of '+cash(p.goal))+bar('Spending budget',f.exp,p.budget,'var(--warn)',cash(f.exp)+' of '+cash(p.budget))+bar('Subscribers',c.subs,p.subsGoal,'var(--plum)',num(c.subs)+' of '+num(p.subsGoal).toLocaleString())+bar('Watch hours',c.hours,p.hoursGoal,'var(--blue)',num(c.hours)+' of '+num(p.hoursGoal).toLocaleString()))}</div>
+ <div class="cols">${card('Still to pay',d.apps.length?[...d.apps].sort((a,b)=>String(a.renew).localeCompare(b.renew)).slice(0,4).map(appRow).join(''):none('No apps or bills added.'),btn('go','All apps & bills','pill','apps'))}
+ ${card('Last three things you logged',last.length?last.map(x=>moneyRow(x,true)).join(''):none('Nothing logged this month.'),btn('go','See all','pill','money'))}</div>`},
+videos(d){const list=d.videos.filter(v=>filter==='All'||v.niche===filter);
+ return`<div class="head"><div>${['All',...prefs().niches].map(n=>btn('filter',n,filter===n?'dark':'pill',n)).join(' ')}</div>${btn('addVideo','+ New video or idea','dark')}</div>
+ <div class="board">${STAGES.map(s=>{const l=list.filter(v=>v.stage===s);return`<section><h3>${s} <span class="tag">${l.length}</span></h3>${l.map(v=>`<div class="vid"><button class="t" data-act="editVideo" data-arg="${esc(v.id)}">${esc(v.title)}</button><div class="mute">${esc(v.niche)}${v.date?' · '+day(v.date):''}${v.views?' · '+num(v.views).toLocaleString()+' views':''}</div><select aria-label="Stage" data-stage="${esc(v.id)}">${STAGES.map(x=>`<option${x===v.stage?' selected':''}>${x}</option>`).join('')}</select>${btn('shareOne','Share','pill','videos/'+v.id)}</div>`).join('')}</section>`}).join('')}</div>`},
+calendar(d){const[y,m]=month.split('-').map(Number),first=(new Date(y,m-1,1).getDay()+6)%7,days=new Date(y,m,0).getDate();
+ let cells=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<b class="mute">${x}</b>`).join('')+'<span></span>'.repeat(first);
+ for(let i=1;i<=days;i++){const k=month+'-'+pad(i);cells+=`<div class="${k===today()?'today':''}">${i}${d.videos.filter(v=>v.date===k).map(v=>`<button data-act="editVideo" data-arg="${esc(v.id)}">${esc(v.title)}</button>`).join('')}</div>`}
+ return card('Content calendar',`<div class="cal">${cells}</div>`,btn('addVideo','+ Schedule a video'))},
+money(d){const f=figures(d),l=[...f.inM].sort((a,b)=>b.date.localeCompare(a.date)),all=d.money;
+ const tot=t=>sum(all.filter(m=>m.type===t),m=>m.amount),months=[...new Set(all.map(m=>m.date.slice(0,7)))].sort().reverse();
+ return`<div class="stats">${[['All-time income',tot('income')],['All-time spending',tot('expense')],['All-time profit',tot('income')-tot('expense')],['This month profit',f.inc-f.exp]].map(([a,v])=>`<div class="card"><small class="mute">${a}</small><h2>${cash(v)}</h2></div>`).join('')}</div>
+ <div class="cols">${card('Ledger this month',l.length?l.map(x=>moneyRow(x,true)).join(''):none('Nothing logged this month.'),`<span>${btn('addMoney','+ Add entry','dark')} ${btn('csv','Export CSV')}</span>`)}
+ ${card('Month by month',months.length?`<div class="scroll"><table><tr><th>Month</th><th>In</th><th>Out</th><th>Profit</th></tr>${months.map(k=>{const x=all.filter(m=>m.date.startsWith(k)),i=sum(x.filter(m=>m.type==='income'),m=>m.amount),o=sum(x.filter(m=>m.type!=='income'),m=>m.amount);return`<tr><td>${esc(k)}</td><td>${cash(i)}</td><td>${cash(o)}</td><td>${cash(i-o)}</td></tr>`}).join('')}</table></div>`:none('No history yet.'))}</div>`},
+apps(d){const mo=sum(d.apps,a=>a.cycle==='Yearly'?a.price/12:a.price);
+ return`<div class="stats">${[['Cost a month',cash(Math.round(mo*100)/100)],['Cost a year',cash(Math.round(mo*1200)/100)],['Paid apps and bills',d.apps.length]].map(([a,v])=>`<div class="card"><small class="mute">${a}</small><h2>${v}</h2></div>`).join('')}</div>
+ ${card('Apps and bills',d.apps.length?[...d.apps].sort((a,b)=>String(a.renew).localeCompare(b.renew)).map(appRow).join(''):none('Add your first paid app.'),btn('addApp','+ Add app or bill','dark'))}`},
+growth(d){const g=prefs(),c=d.channel||{},pub=d.videos.filter(v=>v.stage==='Published'),top=[...pub].sort((a,b)=>num(b.views)-num(a.views)).slice(0,10);
+ return`<div class="cols">${card('Road to monetization',bar('Subscribers',c.subs,g.subsGoal,'var(--plum)',num(c.subs).toLocaleString()+' of '+num(g.subsGoal).toLocaleString())+bar('Watch hours, 365 days',c.hours,g.hoursGoal,'var(--blue)',num(c.hours).toLocaleString()+' of '+num(g.hoursGoal).toLocaleString())+bar('or Shorts views, 90 days',c.shorts,g.shortsGoal,'var(--warn)',num(c.shorts).toLocaleString()+' of '+num(g.shortsGoal).toLocaleString())+none('Copy the numbers from YouTube Studio, Earn tab.'),btn('channel','Update numbers','dark'))}
+ ${card('By niche',prefs().niches.map(n=>{const x=pub.filter(v=>v.niche===n),views=sum(x,v=>v.views),r=sum(x,v=>v.rev);return`<div class="line"><span><b>${n}</b><div class="mute">${x.length} published · ${views.toLocaleString()} views</div></span><b>${cash(r)}<div class="mute">${views?cash(Math.round(r/views*1e5)/100)+' RPM':''}</div></b></div>`}).join(''))}</div>
+ ${card('Best videos',top.length?`<div class="scroll"><table><tr><th>Title</th><th>Views</th><th>Watch hours</th><th>Click rate</th><th>Retention</th><th>Revenue</th></tr>${top.map(v=>`<tr><td>${/^https:\/\//.test(v.url||'')?`<a href="${esc(v.url)}">${esc(v.title)}</a>`:esc(v.title)}</td><td>${num(v.views).toLocaleString()}</td><td>${num(v.hours)}</td><td>${v.ctr?num(v.ctr)+'%':'—'}</td><td>${v.ret?num(v.ret)+'%':'—'}</td><td>${cash(v.rev)}</td></tr>`).join('')}</table></div>`:none('Publish a video to see results.'))}`},
+routine(){const p=prefs(),wk=weekId(),w=meta(wk),c=meta('checks');const list=(doc,obj,items,pre,def)=>items.map(s=>{const k=hash(s),old=pre+def.indexOf(s),on=obj[k]??obj[old];return`<label class="row"><input type="checkbox" data-check="${doc}" data-k="${k}"${on?' checked':''}><span class="g">${esc(s)}</span></label>`}).join('');
+ return`<div class="cols">${card('This week',list(wk,w,p.week,'t',WEEK)+none('Ticks reset every Monday.'),btn('prefs','Edit tasks'))}${card('Launch checklist',list('checks',c,p.steps,'s',STEPS),btn('prefs','Edit steps'))}</div>`},
+reports(){const r=Report.build(data(),rType,rDate),li=a=>a.length?'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':none('None.');
+ return`<div class="head noprint"><span><select id="rType" aria-label="Report type">${['day','week','month'].map(t=>`<option${t===rType?' selected':''}>${t}</option>`).join('')}</select> <input type="date" id="rDate" value="${rDate}" aria-label="Date"></span><span>${btn('sheet','Download sheet','dark')} ${btn('print','Print or save PDF')} ${rType==='week'?'':btn('shareReport','Share')}</span></div>
+ ${card(`${r.from===r.to?day(r.from):day(r.from)+' to '+day(r.to)}: ${r.verdict}`,[['Income',cash(r.income)],['Spending',cash(r.spent)],['Profit',cash(r.profit)],['Videos published',r.published],['Views',r.views.toLocaleString()]].map(([a,b])=>`<div class="line"><span>${a}</span><b>${b}</b></div>`).join('')+'<h3>Going well</h3>'+li(r.good)+'<h3>Improve</h3>'+li(r.improve))}
+ <div style="height:14px"></div>${card('Money',r.money.length?r.money.map(x=>moneyRow(x)).join(''):none('No entries.'))}`},
+sharing(){return none('Loading…')},
+settings(){const p=prefs();return`${card('Your settings',`<p class="mute">Colours, name, layout, targets, niches, categories, shortcuts, weekly tasks and checklist.</p>${btn('prefs','Edit settings','dark')} ${btn('resetLook','Reset colours')}`)}<div style="height:14px"></div>${card('Your data',`<p class="mute">Changes save to your private database. Download a backup now and then.</p>${btn('backup','Download backup','dark')} ${btn('csv','Export money as CSV')} <label class="pill">Restore backup <input type="file" id="restore" accept=".json" hidden></label>`)}`}
+};
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return'h'+(h>>>0).toString(36)};
+function weekId(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return'week_'+key(d)}
+const hex=(c,d)=>/^#[0-9a-f]{6}$/i.test(c)?c:d,light=c=>{const n=parseInt(c.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>140};
+function theme(p){const s=document.documentElement.style,bg=hex(p.bg,DEF.bg),card=hex(p.card,DEF.card),ac=hex(p.accent,DEF.accent),ok=light(card);
+ const set={bg,card,accent:ac,on:light(ac)?'#111418':'#ffffff',ink:ok?'#15181c':'#f1f3f5',mute:ok?'#5f6772':'#a6aeb8',line:ok?'#dde0e4':'#353b44',soft:ok?'#eceef0':'#272c34',r:{Sharp:'0px',Slight:'6px',Round:'16px'}[p.corners]||'6px'};
+ for(const k in set)s.setProperty('--'+k,set[k]);document.body.style.zoom=p.size==='Large'?1.12:p.size==='Small'?.92:1;
+ document.body.style.color=light(bg)?'#15181c':'#f1f3f5';document.querySelectorAll('.card,nav,.period,.banner,.board>section,.shorts button,dialog').forEach(e=>e.style.color='var(--ink)');
+ $('header').style.color=light(bg)?'#15181c':'#f1f3f5';document.querySelectorAll('header .icon').forEach(e=>e.style.color='var(--ink)')}
+function render(){
+ const p=prefs();theme(p);$('#hello').textContent=p.greet+', '+p.name;document.title=p.site;$('#date').textContent="It's "+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+ $('#nav').innerHTML=TABS.map(([i,n])=>`<button data-act="go" data-arg="${i}" class="${i===page?'on':''}">${n}</button>`).join('');
+ const[y,m]=month.split('-').map(Number);$('#pName').textContent=new Date(y,m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});$('#pRange').textContent=month===today().slice(0,7)?'This month':'';
+ $('#period').hidden=!['home','money','calendar'].includes(page);$('#sample').hidden=!isSample();$('#playbook').hidden=page!=='playbook';
+ $('#view').innerHTML=page==='playbook'?card('My notes',meta('notes').text?`<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(meta('notes').text)}</div>`:none('Add your own rules, ideas and reminders.'),btn('notes','Edit notes')):VIEWS[page](data());theme(p);if(page==='sharing'&&typeof sharingView==='function'&&user)sharingView();
+ if(page==='home')$('#view').querySelectorAll('.card,.stats').forEach(e=>{const h=e.matches('.stats')?'Summary tiles':e.querySelector('h2')?.firstChild.textContent.trim();if(p.hide.includes(h))e.hidden=true});
+}
+/* forms */
+function sheet(title,fields,submit,remove){const g=$('#dlg');
+ g.innerHTML=`<form method="dialog"><div class="head"><h2>${title}</h2></div><div class="fields">${fields.map(([n,l,t,v,o])=>`<label class="${t==='area'?'wide':''}">${l}${t==='select'?`<select name="${n}">${(v&&!o.includes(v)?[v,...o]:o).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`:t==='area'?`<textarea name="${n}" maxlength="20000">${esc(v)}</textarea>`:`<input name="${n}" type="${t}" value="${esc(v??'')}" ${t==='number'?'step="any" min="0"':''} ${o||''}>`}</label>`).join('')}</div><div class="head" style="margin:16px 0 0"><span>${remove?'<button type="button" class="pill" id="rm">Delete</button>':''}</span><span><button type="button" class="pill" id="no">Cancel</button> <button class="dark">Save</button></span></div></form>`;
+ const f=g.querySelector('form');f.onsubmit=async e=>{e.preventDefault();if(await submit(Object.fromEntries(new FormData(f))))g.close()};
+ g.querySelector('#no').onclick=()=>g.close();
+ if(remove){const r=g.querySelector('#rm');r.onclick=async()=>{if(!r.dataset.sure){r.dataset.sure=1;r.textContent='Tap again to delete';return}if(await write([[remove,null]]))g.close()}}
+ g.showModal()}
+const guard=()=>{if(!isSample())return false;const g=$('#dlg');g.innerHTML=`<h2>This is sample data</h2><p>Start fresh to add and edit your own.</p>${btn('fresh','Start fresh','dark')} <form method="dialog" style="display:inline"><button class="pill">Cancel</button></form>`;if(!g.open)g.showModal();return true};
+function videoForm(id){if(id&&guard())return;const v=id?current('videos/'+id):{stage:'Idea',niche:prefs().niches[0]};if(!v)return;
+ sheet(id?'Edit video':'New video or idea',[['title','Title','text',v.title,'required maxlength="140"'],['niche','Niche','select',v.niche,prefs().niches],['stage','Stage','select',v.stage,STAGES],['date','Publish date','date',v.date],['url','YouTube link','url',v.url,'placeholder="https://"'],['views','Views','number',v.views],['hours','Watch hours','number',v.hours],['ctr','Click-through rate %','number',v.ctr],['ret','Retention %','number',v.ret],['rev','Revenue (USD)','number',v.rev],['thumb','Thumbnail and title ideas','area',v.thumb],['sources','Research sources','area',v.sources],['script','Script and notes','area',v.script]],
+ x=>{for(const k of['views','hours','ctr','ret','rev'])x[k]=num(x[k]);return write([['videos/'+(id||uid()),{...v,...x,created:v.created||Date.now()}]])},id&&'videos/'+id)}
+function moneyForm(id){if(id&&guard())return;const m=id?current('money/'+id):{type:'expense',date:today()};if(!m)return;
+ sheet(id?'Edit entry':'Add money',[['type','Type','select',m.type,['expense','income']],['cat','Category','select',m.cat,[...prefs().costs,...prefs().income]],['amount','Amount (USD)','number',m.amount,'required'],['date','Date','date',m.date,'required'],['note','Note','text',m.note,'maxlength="120"']],
+ x=>{const a=num(x.amount);if(!(a>0)){alertIn('Enter an amount above zero.');return false}if((x.cat!==m.cat||x.type!==m.type)&&!(x.type==='income'?prefs().income:prefs().costs).includes(x.cat)){alertIn('Pick a category that matches the type.');return false}return write([['money/'+(id||uid()),{type:x.type,cat:x.cat,amount:a,date:x.date,note:x.note,created:m.created||Date.now()}]])},id&&'money/'+id)}
+function alertIn(t){let e=$('#dlg .warn');if(!e){e=document.createElement('p');e.className='warn';e.style.color='#b33';$('#dlg form').append(e)}e.textContent=t}
+function appForm(id){if(id&&guard())return;const a=id?current('apps/'+id):{cycle:'Monthly',renew:today()};if(!a)return;
+ sheet(id?'Edit app or bill':'Add app or bill',[['name','Name','text',a.name,'required maxlength="60"'],['price','Price (USD)','number',a.price,'required'],['cycle','Billed','select',a.cycle,['Monthly','Yearly']],['renew','Next renewal','date',a.renew,'required']],x=>write([['apps/'+(id||uid()),{...x,price:num(x.price)}]]),id&&'apps/'+id)}
+function channelForm(){const c=meta('channel');sheet('Channel numbers',[['subs','Subscribers','number',c.subs],['hours','Watch hours (365 days)','number',c.hours],['shorts','Shorts views (90 days)','number',c.shorts]],x=>write([['meta/channel',{subs:num(x.subs),hours:num(x.hours),shorts:num(x.shorts)}]]))}
+function prefsForm(){if(!ready())return say('Your data is still loading.');const p=prefs(),lines=s=>[...new Set(s.split('\n').map(x=>x.trim()).filter(Boolean))],list=(n,l,a)=>[n,l+', one per line','area',a.join('\n')];
+ sheet('Settings',[['name','Your name','text',p.name,'required maxlength="30"'],['greet','Greeting','text',p.greet,'maxlength="30"'],['site','Site name (browser tab)','text',p.site,'maxlength="60"'],['bg','Background colour','color',p.bg],['card','Card colour','color',p.card],['accent','Accent colour','color',p.accent],['corners','Corners','select',p.corners,['Sharp','Slight','Round']],['size','Text size','select',p.size,['Small','Normal','Large']],['hide','Hide from Home, one per line (Summary tiles, How this number is made, One tap, Spending, day by day, Where it went, Where the money goes, The plan, holding or not, Still to pay, Last three things you logged)','area',p.hide.join('\n')],['budget','Monthly spending budget (USD)','number',p.budget],['goal','Monthly income goal (USD)','number',p.goal],['videos','Videos a month','number',p.videos],['subsGoal','Subscriber target','number',p.subsGoal],['hoursGoal','Watch hours target','number',p.hoursGoal],['shortsGoal','Shorts views target','number',p.shortsGoal],
+ list('niches','Niches',p.niches),list('income','Income categories',p.income),list('costs','Spending categories',p.costs),list('shortcuts','Shortcuts as name, category, amount',p.shortcuts.map(s=>[s.n,s.c,s.a].join(', '))),list('week','Weekly tasks',p.week),list('steps','Launch steps',p.steps)],
+ x=>{const or=(a,d)=>a.length?a:d,costs=or(lines(x.costs),COSTS);return write([['meta/prefs',{...current('meta/prefs'),name:x.name,greet:x.greet||'Hello',site:x.site||DEF.site,bg:x.bg,card:x.card,accent:x.accent,corners:x.corners,size:x.size,hide:lines(x.hide),budget:num(x.budget),goal:num(x.goal),videos:num(x.videos),subsGoal:num(x.subsGoal),hoursGoal:num(x.hoursGoal),shortsGoal:num(x.shortsGoal),niches:or(lines(x.niches),NICHES),income:or(lines(x.income),INCOME),costs,week:lines(x.week),steps:lines(x.steps),shortcuts:lines(x.shortcuts).map(l=>l.split(',').map(s=>s.trim())).filter(a=>a[0]&&num(a[2])>0).map(a=>({n:a[0],c:a[1]||costs[0],a:num(a[2])}))}]])})}
+function addCycle(s,cycle){const[y,m,d]=s.split('-').map(Number),t=new Date(y,m-1+(cycle==='Yearly'?12:1),1);t.setDate(Math.min(d,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));return key(t)}
+function save(filename,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}
+const csv=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+function search(){const g=$('#dlg');g.innerHTML=`<div class="head"><h2>Search</h2><button class="pill" id="no">Close</button></div><input id="q" style="width:100%" placeholder="Video, app, note or category" aria-label="Search"><div id="hits"></div>`;g.querySelector('#no').onclick=()=>g.close();
+ $('#q').oninput=e=>{const q=e.target.value.toLowerCase().trim(),d=data(),has=(...a)=>a.join(' ').toLowerCase().includes(q);
+  const hits=q?[...d.videos.filter(v=>has(v.title,v.niche,v.script,v.sources)).map(v=>['editVideo',v.id,v.title,v.stage]),...d.money.filter(m=>has(m.cat,m.note,m.date)).map(m=>['editMoney',m.id,m.note||m.cat,day(m.date)+' · '+cash(m.amount)]),...d.apps.filter(a=>has(a.name)).map(a=>['editApp',a.id,a.name,cash(a.price)])]:[];
+  $('#hits').innerHTML=hits.slice(0,30).map(h=>`<div class="row"><div class="g"><b>${esc(h[2])}</b><div class="mute">${esc(h[3])}</div></div>${btn(h[0],'Open','pill',h[1])}</div>`).join('')||(q?none('Nothing found.'):'')};
+ g.showModal()}
+const shift=n=>{const[y,m]=month.split('-').map(Number);month=key(new Date(y,m-1+n,1)).slice(0,7);render()};
+const ACT={go:a=>{page=a;render();try{history.replaceState(null,'','#'+(a==='settings'?'options':a))}catch{}},prev:()=>shift(-1),next:()=>shift(1),filter:a=>{filter=a;render()},
+ addVideo:()=>videoForm(),editVideo:videoForm,addMoney:()=>moneyForm(),editMoney:moneyForm,addApp:()=>appForm(),editApp:appForm,channel:channelForm,prefs:prefsForm,resetLook:()=>write([['meta/prefs',{...current('meta/prefs'),bg:DEF.bg,card:DEF.card,accent:DEF.accent}]]),share:()=>shareForm(),unshare:id=>unshare(id),shareOne:p=>{if(guard())return;const[c,id]=p.split('/'),x=current(p);shareForm({kind:'record',collection:c,ref:id,label:x.title||x.name||x.note||x.cat})},
+ shareReport:()=>{if(guard())return;const ref=rType==='day'?rDate:rDate.slice(0,7);shareForm({kind:'period',ref,label:'Report '+ref})},
+ sheet:()=>save('channel-'+rType+'-'+rDate+'.csv','\ufeff'+Report.build(data(),rType,rDate).rows.map(r=>r.map(csv).join(',')).join('\n')),print:()=>print(),search,notes:()=>sheet('My notes',[['text','Notes','area',meta('notes').text]],x=>write([['meta/notes',{text:x.text}]])),
+ fresh:()=>write([['meta/prefs',{...current('meta/prefs'),fresh:true}]],false),
+ tap:i=>{const s=prefs().shortcuts[i];write([['money/'+uid(),{type:'expense',cat:s.c,amount:s.a,date:today(),note:s.n,created:Date.now()}]]).then(ok=>ok&&say('Logged '+s.n+'. Use the undo button if that was a mistake.'))},
+ paid:id=>{if(guard())return;const a=current('apps/'+id);if(!a)return;write([['money/'+uid(),{type:'expense',cat:'Software',amount:num(a.price),date:today(),note:a.name,created:Date.now()}],patch('apps/'+id,{renew:addCycle(a.renew,a.cycle)})])},
+ undo:async()=>{const u=undo.pop();if(!u){say('Nothing to undo.');return}if(await write(u,false))say('Undone.')},
+ backup:()=>{if(!ready())return say('Your data is still loading.');save('channel-backup-'+today()+'.json',JSON.stringify(D,null,1))},
+ csv:()=>save('channel-money-'+today()+'.csv',['Date,Type,Category,Amount USD,Note',...data().money.map(m=>[m.date,m.type,m.cat,m.amount,m.note].map(csv).join(','))].join('\n'))};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=t.dataset.act;if($('#dlg').open&&$('#dlg').contains(t))$('#dlg').close();ACT[a]?.(t.dataset.arg)});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='rType'){rType=t.value;return render()}if(t.id==='rDate'&&t.value){rDate=t.value;return render()}
+ if(t.dataset.stage){if(guard())return render();if(!await write([patch('videos/'+t.dataset.stage,{stage:t.value})]))render()}
+ else if(t.dataset.check){const p='meta/'+t.dataset.check;if(!await write([[p,{...current(p),[t.dataset.k]:t.checked}]]))render()}
+ else if(t.id==='restore'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text()),ops=[];for(const c of Object.keys(D))for(const x of j[c]||[]){const{id,...v}=x;if(/^[\w.~:@+-]{1,100}$/.test(id))ops.push([c+'/'+id,v])}if(!ops.length)throw 0;if(await write(ops,false))say('Backup restored: '+ops.length+' records.')}catch{say('That file is not a backup from this site.')}}});
+['cViews','cRpm','cCost'].forEach(i=>document.getElementById(i).addEventListener('input',calc));
+function calc(){const r=num($('#cViews').value)/1000*num($('#cRpm').value),c=num($('#cCost').value);$('#cOut').textContent=`${cash(Math.round(r*100)/100)} a month · ${cash(Math.round((r-c)*100)/100)} after costs`}
+const h=location.hash.slice(1);if(h==='options')page='settings';else if(TABS.some(t=>t[0]===h))page=h;
+calc();render();
+function start(store){db=store;render();Object.keys(D).forEach(c=>db.collection(c).onSnapshot(s=>{D[c]=s.docs.map(d=>({...d.data(),id:d.id}));got[c]=1;if(ready()){if($('#status').textContent.startsWith('Connecting'))say('');if(!$('#dlg').open&&page!=='sharing')render()}},()=>say('Could not load your data. Check your connection and reload.')))}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+window.startUp=()=>boot().catch(()=>gate('<h2>Cannot connect</h2><p>Check your internet and config.js, then reload.</p>'));
+
+</script><script>
+/* Sign-in, database, sharing and the guest view (Supabase) */
+const CFG=window.CONFIG,configured=CFG&&CFG.url.startsWith('https://');
+const sb=configured?supabase.createClient(CFG.url,CFG.key):null;
+const shareId=new URLSearchParams(location.search).get('share');
+let user=null;
+const must=r=>{if(r.error)throw r.error;return r.data};
+async function fetchAll(q){let out=[];for(let i=0;;i+=1000){const part=must(await q().range(i,i+999));out=out.concat(part);if(part.length<1000)return out}}
+function cloudDb(uid){
+ const subs={};
+ async function load(c){const rows=await fetchAll(()=>sb.from('records').select('id,data').eq('owner',uid).eq('collection',c).order('id'));
+  subs[c]?.({docs:rows.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}})}
+ const reload=()=>Object.keys(subs).forEach(c=>load(c).catch(()=>{}));
+ addEventListener('focus',reload);setInterval(()=>{if(!document.hidden)reload()},30000);
+ return{doc:p=>{const[c,id]=p.split('/');return{
+   set:async v=>{must(await sb.from('records').upsert({owner:uid,collection:c,id,data:v,updated_at:new Date().toISOString()}));await load(c)},
+   delete:async()=>{must(await sb.from('records').delete().match({owner:uid,collection:c,id}));await load(c)}}},
+  collection:c=>({onSnapshot:(fn,err)=>{subs[c]=fn;load(c).catch(err)}})};
+}
+function gate(html){const g=$('#gate');g.hidden=false;$('#app').hidden=true;g.innerHTML=`<div class="card gatebox">${html}</div>`}
+function signInScreen(note=''){
+ gate(`<h1>Channel Control Room</h1><p class="mute">Sign in to your workspace.</p>
+ <form id="auth" class="fields" style="grid-template-columns:1fr"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password (8+ characters)<input name="pw" type="password" minlength="8" required autocomplete="current-password"></label>
+ <button class="dark" value="in">Sign in</button><button class="pill" value="up">Create account</button></form><p id="msg">${esc(note)}</p>`);
+ $('#auth').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),cred={email:f.get('email'),password:f.get('pw')};
+  const up=e.submitter?.value==='up',r=up?await sb.auth.signUp(cred):await sb.auth.signInWithPassword(cred);
+  if(r.error)$('#msg').textContent=r.error.message;else if(up&&!r.data.session)$('#msg').textContent='Email confirmation is still on in Supabase. Turn it off, delete this user, then create the account again.';else location.reload()}}
+async function boot(){
+ if(!configured)return gate('<h1>Almost there</h1><p>Add your Supabase project URL and publishable key to <b>config.js</b>. See SETUP.md.</p>');
+ const{data}=await sb.auth.getSession();user=data.session?.user;
+ if(shareId){
+  if(!user){const r=await sb.auth.signInAnonymously();if(r.error)return gate(`<h2>Cannot open this link yet</h2><p>${esc(r.error.message)}</p>`);user=r.data.user}
+  return guest()}
+ if(!user||user.is_anonymous)return signInScreen();
+ $('#gate').hidden=true;$('#app').hidden=false;start(cloudDb(user.id));
+}
+/* guest: ask for a code, which is emailed to the owner */
+const WHY={wrong:'That code is not right.',expired:'That code is no longer valid. Request a new one.',locked:'Too many wrong tries. Ask the owner for a new link.',gone:'This link has expired or was removed.',wait:'Please wait a few minutes before asking again.',setup:'The owner has not finished setting up codes.',name:'Type your name.'};
+function codeScreen(msg='',asked=sessionStorage.getItem('asked'+shareId)){
+ gate(`<h2>${asked?'Enter your code':'Request access'}</h2><p class="mute">${asked?'The owner has been emailed a code. Ask them for it.':'Type your name. The owner will get a code to send you.'}</p>
+ <form id="code" class="fields" style="grid-template-columns:1fr">${asked?'<label>6-digit code<input name="c" inputmode="numeric" maxlength="6" required autocomplete="one-time-code"></label><button class="dark">Open</button>':'<label>Your name<input name="n" maxlength="60" required autocomplete="name"></label><button class="dark">Request code</button>'}</form>
+ <p id="msg">${esc(msg)}</p>${asked?'<button class="pill" id="again">Request a new code</button>':''}`);
+ if(asked)$('#again').onclick=()=>{sessionStorage.removeItem('asked'+shareId);codeScreen()};
+ $('#code').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;
+  const r=asked?await sb.rpc('redeem_share',{p_share:shareId,p_code:f.get('c')}):await sb.rpc('request_code',{p_share:shareId,p_name:f.get('n')});
+  if(r.data==='ok')return guest();
+  if(r.data==='sent'){sessionStorage.setItem('asked'+shareId,'1');return codeScreen()}
+  b.disabled=false;$('#msg').textContent=WHY[r.data]||'Something went wrong. Try again.'}}
+/* guest: only what was shared */
+async function guest(msg=''){
+ const s=must(await sb.rpc('my_share',{p_share:shareId}));
+ if(!s)return codeScreen(msg);
+ const q=()=>{let x=sb.from('records').select('collection,id,data').eq('owner',s.owner);
+  if(s.kind!=='period')x=x.eq('collection',s.collection);else x=x.in('collection',['videos','money']).like('data->>date',s.ref+'%');
+  if(s.kind==='record')x=x.eq('id',s.ref);return x.order('collection').order('id')};
+ const rows=await fetchAll(q),comments=must(await sb.from('comments').select('*').eq('owner',s.owner).order('created_at'));
+ const can={comment:s.role!=='viewer',edit:s.role==='editor'};
+ gate(`<div class="head"><div><h2>${esc(s.label)}</h2><span class="mute">Your access: ${esc(s.role)}</span></div></div>
+ ${rows.map((r,i)=>`<div class="vid"><b>${esc(r.data.title||r.data.name||r.data.note||r.data.cat)}</b>${details(r.data)}
+  ${comments.filter(c=>c.collection===r.collection&&c.record_id===r.id).map(c=>`<p><span class="mute">${esc(c.author_email)}</span><br>${esc(c.body)}</p>`).join('')}
+  ${can.comment?`<form class="say" data-i="${i}"><input name="b" maxlength="2000" required placeholder="Add a comment" aria-label="Comment"> <button class="pill">Send</button></form>`:''}
+  ${can.edit?`<button class="dark" data-edit="${i}">Edit</button>`:''}</div>`).join('')||'<p class="mute">Nothing here yet.</p>'}`);
+ document.querySelectorAll('.say').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const r=rows[f.dataset.i];const x=await sb.from('comments').insert({owner:s.owner,collection:r.collection,record_id:r.id,body:f.b.value});if(x.error)alert('Comment not saved.');else guest()});
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const r=rows[b.dataset.edit],keys=Object.keys(r.data).filter(k=>k!=='created');
+  sheet('Edit',keys.map(k=>[k,LABEL[k]||k,typeof r.data[k]==='number'?'number':['script','thumb','sources'].includes(k)?'area':['date','renew'].includes(k)?'date':'text',r.data[k]]),async v=>{
+   for(const k of keys)if(typeof r.data[k]==='number')v[k]=+v[k]||0;
+   const x=await sb.from('records').update({data:{...r.data,...v}}).match({owner:s.owner,collection:r.collection,id:r.id}).select();
+   if(x.error||!x.data.length){alertIn('Not saved. Your access may have changed.');return false}guest();return true})})}
+const LABEL={title:'Title',niche:'Niche',stage:'Stage',date:'Date',url:'Link',views:'Views',hours:'Watch hours',ctr:'Click rate %',ret:'Retention %',rev:'Revenue USD',thumb:'Thumbnail ideas',sources:'Sources',script:'Script',type:'Type',cat:'Category',amount:'Amount USD',note:'Note',name:'Name',price:'Price USD',cycle:'Billed',renew:'Renews'};
+const details=d=>Object.entries(d).filter(([k,v])=>k!=='created'&&v!==''&&v!=null).map(([k,v])=>`<div class="line"><span class="mute">${esc(LABEL[k]||k)}</span><span style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(v)}</span></div>`).join('');
+document.addEventListener('click',async e=>{if(e.target.closest('[data-out]')){await sb.auth.signOut();location.reload()}});
+/* owner: sharing */
+function shareForm(preset){
+ const opts={'One month or day of money and videos':'period','All videos':'videos','All money':'money','All apps and bills':'apps'};
+ const fixed=preset?.ref,fields=[['label','Name this share','text',preset?.label||'','required maxlength="80"']];
+ if(!fixed)fields.push(['what','What to share','select','All videos',Object.keys(opts)],['period','Month (2027-01) or day (2027-01-15), for the first option','text',today().slice(0,7)]);
+ fields.push(['role','Access','select','viewer',['viewer','commenter','editor']],['days','Expires after days (0 = never)','number',7]);
+ sheet('Share',fields,async v=>{const c=preset?.collection,what=opts[v.what];
+  if(!fixed&&what==='period'&&!/^\d{4}-\d{2}(-\d{2})?$/.test(v.period)){alertIn('Write the month as 2027-01 or the day as 2027-01-15.');return false}
+  const r=await sb.rpc('create_share',{p_label:v.label,p_kind:fixed?preset.kind:what==='period'?'period':'section',p_collection:fixed?c||null:what==='period'?null:what,p_ref:fixed?preset.ref:what==='period'?v.period:null,p_role:v.role,p_days:Math.round(+v.days||0)});
+  if(r.error){alertIn(r.error.message);return false}
+  const link=location.origin+location.pathname+'?share='+r.data.id;
+  setTimeout(()=>{const g=$('#dlg');g.innerHTML=`<h2>Send this link to the person</h2><p>Link</p><input readonly style="width:100%" value="${esc(link)}"><p class="mute">When they ask for access, a code arrives in your email. Send it to them.</p><p><button class="dark" id="cp">Copy link</button> <button class="pill" id="x">Done</button></p>`;
+   g.querySelector('#cp').onclick=e=>navigator.clipboard.writeText(link).then(()=>e.target.textContent='Copied');g.querySelector('#x').onclick=()=>{g.close();render()};g.showModal()});
+  return true})}
+async function sharingView(){
+ const[sh,mem,com]=await Promise.all([sb.from('shares').select('*').eq('owner',user.id).order('created_at',{ascending:false}),sb.from('share_members').select('*'),sb.from('comments').select('*').eq('owner',user.id).order('created_at',{ascending:false}).limit(30)]);
+ if(page!=='sharing')return;
+ $('#view').innerHTML=card('Shared links',(sh.data||[]).map(s=>`<div class="row"><div class="g"><b>${esc(s.label)}</b><span class="tag">${esc(s.role)}</span><div class="mute">${esc((mem.data||[]).filter(m=>m.share_id===s.id).map(m=>m.email).join(', ')||'Not opened yet')}${s.expires_at?' · expires '+day(s.expires_at.slice(0,10)):''}${s.failed>=5?' · locked':''}</div></div>${btn('unshare','Remove access','pill',s.id)}</div>`).join('')||none('Nothing shared yet.'),btn('share','+ New share','dark'))+'<div style="height:14px"></div>'+card('Comments',(com.data||[]).map(c=>`<div class="row"><div class="g">${esc(c.body)}<div class="mute">${esc(c.author_email)} · ${esc(current(c.collection+'/'+c.record_id)?.title||current(c.collection+'/'+c.record_id)?.name||c.collection)}</div></div></div>`).join('')||none('No comments yet.'))}
+async function unshare(id){const r=await sb.from('shares').delete().eq('id',id);say(r.error?'Could not remove it.':'Access removed.');sharingView()}
+
+</script><script>startUp();document.getElementById('boot').hidden=true</script><script>
+/* phone: 4 main tabs plus More, and a shorter home screen */
+(()=>{const nav=document.getElementById('nav'),view=document.getElementById('view'),main=['home','videos','money','sharing'];let all=false;
+const tidy=()=>{const on=nav.querySelector('button.on')?.dataset.arg;
+ if(!nav.querySelector('.phone')&&nav.children.length){nav.querySelectorAll('button').forEach(b=>b.classList.toggle('extra',!main.includes(b.dataset.arg)));
+  const m=document.createElement('button');m.type='button';m.className='phone'+(on&&!main.includes(on)?' on':'');m.textContent='More';m.onclick=e=>{e.stopPropagation();m.textContent=nav.classList.toggle('open')?'Close':'More'};nav.append(m)}
+ view.classList.toggle('short',on==='home'&&!all);
+ let b=view.querySelector(':scope>.more');
+ if(on==='home'&&view.children.length>3){if(!b){b=document.createElement('button');b.type='button';b.onclick=()=>{all=!all;tidy()};view.append(b)}
+  if(b!==view.lastElementChild)view.append(b);b.className='pill phone more';const t=all?'Show less':'Show charts and details';if(b.textContent!==t)b.textContent=t}
+ else b?.remove()};
+nav.addEventListener('click',e=>{if(e.target.closest('[data-act=go]'))nav.classList.remove('open')});
+new MutationObserver(tidy).observe(nav,{childList:true});new MutationObserver(tidy).observe(view,{childList:true});tidy()})();
+</script>
+</body></html>
